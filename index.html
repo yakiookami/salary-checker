@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="年収の壁チェッカー" />
+  <meta name="theme-color" content="#FFF5F8" />
+  <title>年収の壁チェッカー ♡</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #FFF5F8;
+      --card: #FFFFFF;
+      --pink-light: #FFE4EE;
+      --pink-med: #FFB7D1;
+      --pink-accent: #F472A8;
+      --berry-deep: #5C3346;
+      --berry-muted: #946B7D;
+      --peach-warn: #FF9F68;
+      --coral-alert: #F25C78;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--berry-deep);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Segoe UI", sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 19px;
+      color: var(--berry-deep);
+    }
+
+    .heart-icon {
+      color: var(--pink-accent);
+      font-size: 20px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1.5px solid var(--pink-light);
+      color: var(--pink-accent);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 26px;
+      border: 1.5px solid var(--pink-light);
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(244, 114, 168, 0.06);
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, #FFEEF4 0%, #FFFFFF 100%);
+      text-align: center;
+      padding: 22px 18px;
+    }
+
+    .pill-badge {
+      display: inline-block;
+      background: var(--pink-light);
+      color: var(--berry-deep);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .sub-caption {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--berry-muted);
+      margin-bottom: 4px;
+    }
+
+    .big-amount {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--pink-accent);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .big-amount.over {
+      color: var(--coral-alert);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      background: var(--pink-light);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--pink-accent);
+      border-radius: 999px;
+      transition: width 0.35s ease, background-color 0.3s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress-meta .ratio {
+      color: var(--pink-accent);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--pink-accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 228, 238, 0.65);
+      color: var(--berry-deep);
+      border: none;
+      border-radius: 16px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn.active {
+      background: var(--pink-accent);
+      color: #FFFFFF;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--pink-light);
+      margin: 14px 0;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .switch-desc {
+      font-size: 11px;
+      color: var(--berry-muted);
+      margin-top: 2px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--pink-light);
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--pink-accent);
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    .toggle input:checked + .slider {
+      background-color: var(--pink-accent);
+    }
+
+    .toggle input:checked + .slider:before {
+      background-color: #FFFFFF;
+      transform: translateX(22px);
+    }
+
+    .list-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .list-bar-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .save-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .outline-pill {
+      background: var(--card);
+      border: 1.5px solid var(--pink-med);
+      color: var(--pink-accent);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-card {
+      background: var(--card);
+      border: 1.5px solid var(--pink-light);
+      border-radius: 20px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .month-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--pink-light);
+      color: var(--pink-accent);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .entry-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-ym {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--berry-muted);
+    }
+
+    .entry-total {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 1px 0;
+    }
+
+    .entry-sub {
+      font-size: 11px;
+      color: var(--berry-muted);
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      background: var(--bg);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--pink-accent);
+    }
+
+    .mini-btn.del {
+      color: var(--berry-muted);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .empty-box .sparkle {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      background: var(--pink-accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 24px;
+      padding: 15px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(244, 114, 168, 0.35);
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    /* モーダルシート */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(92, 51, 70, 0.35);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 28px 28px 0 0;
+      padding: 22px 20px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--berry-muted);
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--pink-med);
+      font-size: 16px;
+      color: var(--berry-deep);
+      background: var(--bg);
+      outline: none;
+    }
+
+    .field-group input:focus {
+      border-color: var(--pink-accent);
+      background: #FFFFFF;
+    }
+
+    .primary-btn {
+      background: var(--pink-accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 18px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: var(--berry-deep);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <span class="heart-icon">♥</span>
+        <span>年収の壁チェッカー</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="exportSave()">↑ Save</button>
+        <button class="icon-btn" onclick="triggerImport()">↓ Load</button>
+      </div>
+    </header>
+
+    <!-- メイン残高カード -->
+    <div class="card hero-card">
+      <div class="pill-badge" id="wallBadge">目標ライン：130万円未満（社会保険の扶養）</div>
+      <div class="sub-caption" id="statusCaption">あとこれくらい稼げるよ ♡</div>
+      <div class="big-amount" id="remainingAmount">1,300,000 円</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="totalEarnedText">これまでの合計：0円</span>
+        <span class="ratio" id="ratioText">0%</span>
+      </div>
+    </div>
+
+    <!-- 年収の壁＆交通費設定 -->
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">年収の壁をえらぶ</span>
+        <button class="text-link" onclick="openCustomWall()">カスタム金額</button>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div class="divider"></div>
+      <div class="switch-row">
+        <div>
+          <div class="section-title">交通費を合計に含める</div>
+          <div class="switch-desc" id="commuteDesc">あり（総支給額＋交通費で計算）</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="commuteToggle" checked onchange="toggleCommute(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 記録一覧ヘッダ -->
+    <div class="list-bar">
+      <span class="list-bar-title">きろく一覧（自動保存中 ♡）</span>
+      <div class="save-btns">
+        <button class="outline-pill" onclick="exportSave()">Save書き出し</button>
+        <button class="outline-pill" onclick="triggerImport()">読み込み</button>
+      </div>
+    </div>
+
+    <div class="entry-list" id="entryList"></div>
+  </div>
+
+  <button class="fab" onclick="openEntryModal()">＋ お給料を入れる</button>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none" onchange="importSave(event)" />
+
+  <!-- 入力シート -->
+  <div class="modal-backdrop" id="entryModal" onclick="closeModalOnBg(event, 'entryModal')">
+    <div class="sheet">
+      <div class="sheet-title" id="modalTitle">お給料を追加する ♡</div>
+      <div class="field-group">
+        <label>支給月（例: 2026-11）</label>
+        <input type="text" id="inputYm" placeholder="2026-11" />
+      </div>
+      <div class="field-group">
+        <label>総支給額（円）</label>
+        <input type="number" id="inputGross" inputmode="numeric" placeholder="66729" />
+      </div>
+      <div class="field-group">
+        <label>交通費（円・なければ0）</label>
+        <input type="number" id="inputCommute" inputmode="numeric" placeholder="0" />
+      </div>
+      <button class="primary-btn" onclick="saveEntry()">この内容でほぞんする</button>
+    </div>
+  </div>
+
+  <!-- カスタム壁シート -->
+  <div class="modal-backdrop" id="customWallModal" onclick="closeModalOnBg(event, 'customWallModal')">
+    <div class="sheet">
+      <div class="sheet-title">カスタム上限（万円）</div>
+      <div class="field-group">
+        <label>上限金額（万円単位・例: 103 / 130 / 150）</label>
+        <input type="number" id="inputCustomMan" inputmode="numeric" placeholder="130" />
+      </div>
+      <button class="primary-btn" onclick="applyCustomWall()">決定する</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "salary_wall_checker_web_v1";
+
+    const WALL_PRESETS = [
+      { label: "130万円未満（社会保険の扶養）", shortTitle: "130万未満", amount: 1300000 },
+      { label: "136万円以下（親の扶養控除）", shortTitle: "136万以下", amount: 1360000 },
+      { label: "150万円（特定親族特別控除）", shortTitle: "150万", amount: 1500000 },
+      { label: "178万円以下（本人の所得税）", shortTitle: "178万以下", amount: 1780000 }
+    ];
+
+    let state = {
+      version: 1,
+      selectedWallLimit: 1300000,
+      selectedWallLabel: "130万円未満（社会保険の扶養）",
+      includeCommute: true,
+      entries: []
+    };
+
+    let editingId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            version: 1,
+            selectedWallLimit: Number(parsed.selectedWallLimit) || 1300000,
+            selectedWallLabel: parsed.selectedWallLabel || "130万円未満（社会保険の扶養）",
+            includeCommute: parsed.includeCommute !== undefined ? Boolean(parsed.includeCommute) : true,
+            entries: Array.isArray(parsed.entries) ? parsed.entries : []
+          };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function autoSave() {
+      state.entries.sort((a, b) => a.yearMonth.localeCompare(b.yearMonth));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatYen(num) {
+      return Number(num || 0).toLocaleString("ja-JP");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function render() {
+      document.getElementById("wallBadge").textContent = "目標ライン：" + state.selectedWallLabel;
+      document.getElementById("commuteToggle").checked = state.includeCommute;
+      document.getElementById("commuteDesc").textContent = state.includeCommute
+        ? "あり（総支給額＋交通費で計算）"
+        : "なし（総支給額のみで計算）";
+
+      // プリセットボタン
+      const grid = document.getElementById("presetGrid");
+      grid.innerHTML = "";
+      WALL_PRESETS.forEach(p => {
+        const btn = document.createElement("button");
+        const active = state.selectedWallLimit === p.amount && state.selectedWallLabel === p.label;
+        btn.className = "preset-btn" + (active ? " active" : "");
+        btn.textContent = p.shortTitle;
+        btn.onclick = () => {
+          state.selectedWallLimit = p.amount;
+          state.selectedWallLabel = p.label;
+          autoSave();
+          render();
+        };
+        grid.appendChild(btn);
+      });
+
+      // 合計計算
+      const total = state.entries.reduce((sum, item) => {
+        return sum + Number(item.grossPay || 0) + (state.includeCommute ? Number(item.commutePay || 0) : 0);
+      }, 0);
+
+      const limit = state.selectedWallLimit;
+      const remaining = Math.max(0, limit - total);
+      const over = Math.max(0, total - limit);
+      const ratio = limit > 0 ? total / limit : 0;
+
+      const captionEl = document.getElementById("statusCaption");
+      const amountEl = document.getElementById("remainingAmount");
+      if (over === 0) {
+        captionEl.textContent = "あとこれくらい稼げるよ ♡";
+        captionEl.style.color = "var(--berry-muted)";
+        amountEl.textContent = formatYen(remaining) + " 円";
+        amountEl.classList.remove("over");
+      } else {
+        captionEl.textContent = "上限をオーバーしてるよ！";
+        captionEl.style.color = "var(--coral-alert)";
+        amountEl.textContent = "+" + formatYen(over) + " 円";
+        amountEl.classList.add("over");
+      }
+
+      const fill = document.getElementById("progressFill");
+      fill.style.width = Math.min(100, ratio * 100) + "%";
+      if (ratio >= 1.0) fill.style.backgroundColor = "var(--coral-alert)";
+      else if (ratio >= 0.85) fill.style.backgroundColor = "var(--peach-warn)";
+      else fill.style.backgroundColor = "var(--pink-accent)";
+
+      document.getElementById("totalEarnedText").textContent = "これまでの合計：" + formatYen(total) + "円";
+      document.getElementById("ratioText").textContent = Math.floor(ratio * 100) + "%";
+
+      // 明細一覧
+      const listEl = document.getElementById("entryList");
+      listEl.innerHTML = "";
+      if (state.entries.length === 0) {
+        listEl.innerHTML = `
+          <div class="card empty-box">
+            <div class="sparkle">✨</div>
+            <div class="section-title" style="margin-bottom:6px;">まだお給料のきろくがないよ！</div>
+            <div class="switch-desc">右下の「＋ お給料を入れる」から<br>支給月・総支給額・交通費を入れてね ♪</div>
+          </div>
+        `;
+      } else {
+        state.entries.forEach(item => {
+          const counted = Number(item.grossPay || 0) + (state.includeCommute ? Number(item.commutePay || 0) : 0);
+          const monthLabel = (item.yearMonth || "").slice(-2) + "月";
+          const div = document.createElement("div");
+          div.className = "entry-card";
+          div.innerHTML = `
+            <div class="month-badge">${monthLabel}</div>
+            <div class="entry-info">
+              <div class="entry-ym">${item.yearMonth}</div>
+              <div class="entry-total">${formatYen(counted)} 円</div>
+              <div class="entry-sub">総支給 ${formatYen(item.grossPay)}円 / 交通費 ${formatYen(item.commutePay)}円</div>
+            </div>
+            <div class="entry-actions">
+              <button class="mini-btn" onclick="openEntryModal('${item.id}')">✎</button>
+              <button class="mini-btn del" onclick="deleteEntry('${item.id}')">🗑</button>
+            </div>
+          `;
+          listEl.appendChild(div);
+        });
+      }
+    }
+
+    function toggleCommute(checked) {
+      state.includeCommute = checked;
+      autoSave();
+      render();
+    }
+
+    function openEntryModal(id = null) {
+      editingId = id;
+      const modal = document.getElementById("entryModal");
+      if (id) {
+        const target = state.entries.find(e => e.id === id);
+        document.getElementById("modalTitle").textContent = "お給料を直す ♡";
+        document.getElementById("inputYm").value = target ? target.yearMonth : "2026-11";
+        document.getElementById("inputGross").value = target ? target.grossPay : "";
+        document.getElementById("inputCommute").value = target ? target.commutePay : "";
+      } else {
+        document.getElementById("modalTitle").textContent = "お給料を追加する ♡";
+        document.getElementById("inputYm").value = "2026-11";
+        document.getElementById("inputGross").value = "";
+        document.getElementById("inputCommute").value = "";
+      }
+      modal.classList.add("open");
+    }
+
+    function saveEntry() {
+      const ym = document.getElementById("inputYm").value.trim() || "2026-11";
+      const gross = Math.max(0, parseInt(document.getElementById("inputGross").value || "0", 10) || 0);
+      const commute = Math.max(0, parseInt(document.getElementById("inputCommute").value || "0", 10) || 0);
+
+      if (editingId) {
+        state.entries = state.entries.map(e =>
+          e.id === editingId ? { ...e, yearMonth: ym, grossPay: gross, commutePay: commute } : e
+        );
+      } else {
+        const newId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+        state.entries.push({ id: newId, yearMonth: ym, grossPay: gross, commutePay: commute });
+      }
+      autoSave();
+      render();
+      document.getElementById("entryModal").classList.remove("open");
+      showToast("ほぞんしたよ ♡");
+    }
+
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(e => e.id !== id);
+      autoSave();
+      render();
+      showToast("さくじょしたよ");
+    }
+
+    function openCustomWall() {
+      document.getElementById("inputCustomMan").value = Math.floor(state.selectedWallLimit / 10000);
+      document.getElementById("customWallModal").classList.add("open");
+    }
+
+    function applyCustomWall() {
+      const man = Math.max(1, parseInt(document.getElementById("inputCustomMan").value || "130", 10) || 130);
+      state.selectedWallLimit = man * 10000;
+      state.selectedWallLabel = man + "万円（カスタム）";
+      autoSave();
+      render();
+      document.getElementById("customWallModal").classList.remove("open");
+    }
+
+    function closeModalOnBg(e, id) {
+      if (e.target.id === id) {
+        document.getElementById(id).classList.remove("open");
+      }
+    }
+
+    function exportSave() {
+      const today = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kyuyo_save_${today}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Saveデータを書き出したよ ♡");
+    }
+
+    function triggerImport() {
+      document.getElementById("fileInput").click();
+    }
+
+    function importSave(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const loaded = JSON.parse(e.target.result);
+          if (!Array.isArray(loaded.entries)) throw new Error("invalid");
+          state = {
+            version: 1,
+            selectedWallLimit: Number(loaded.selectedWallLimit) || 1300000,
+            selectedWallLabel: loaded.selectedWallLabel || "130万円未満（社会保険の扶養）",
+            includeCommute: loaded.includeCommute !== undefined ? Boolean(loaded.includeCommute) : true,
+            entries: loaded.entries
+          };
+          autoSave();
+          render();
+          showToast("Saveデータを読み込んだよ ♪");
+        } catch (err) {
+          showToast("読み込みに失敗しちゃった…");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
